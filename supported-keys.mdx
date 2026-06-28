@@ -1,0 +1,112 @@
+---
+title: "Supported Keys in CollaboKeys"
+sidebarTitle: "Supported Keys"
+description: "Full list of every key CollaboKeys can emulate on macOS. Includes default-enabled keys, default-disabled keys, and how to enable or disable any key at runtime."
+---
+
+CollaboKeys uses macOS CoreGraphics key codes to emulate keypresses on the host machine. Only keys that appear in `src/keycodes.js` can be sent — any key outside this list is rejected immediately with an "is not supported" message. Each entry in that file maps a key name to its CoreGraphics key code, a human-readable label, an enabled/disabled flag, and the ID of the player currently holding a reservation on it (or `null` if unclaimed).
+
+## Default-Enabled Keys
+
+These keys are active from the moment the server starts. Players can press and reserve them without any admin intervention.
+
+<AccordionGroup>
+  <Accordion title="Letters">
+    `a` `b` `c` `d` `e` `f` `g` `h` `i` `j` `k` `l` `m` `n` `o` `p` `q` `r` `s` `t` `u` `v` `w` `x` `y` `z`
+
+    <Note>
+      Uppercase letters (`A`–`Z`) and shifted symbols (`!`, `@`, `#`, `$`, `%`, `^`, `&`, `*`, `(`, `)`, `_`, `+`, `{`, `}`, `|`, `:`, `"`, `~`, `<`, `>`, `?`) are produced by combining the base letter or symbol key with the Shift modifier. They are not independent keys in `keycodes.js` and cannot be reserved separately. To use shifted characters, the `Shift` key must be enabled by an admin.
+    </Note>
+  </Accordion>
+  <Accordion title="Numbers">
+    `0` `1` `2` `3` `4` `5` `6` `7` `8` `9`
+  </Accordion>
+  <Accordion title="Symbols">
+    `-` `=` `[` `]` `\` `;` `'` `,` `.` `/` `` ` ``
+  </Accordion>
+  <Accordion title="Special keys">
+    | Key name in keycodes.js | Human name | Description |
+    |---|---|---|
+    | `" "` (space) | space | Spacebar |
+    | `Enter` | return | Enter / Return key |
+  </Accordion>
+  <Accordion title="Arrow keys">
+    | Key name in keycodes.js | Human name |
+    |---|---|
+    | `ArrowLeft` | left arrow |
+    | `ArrowRight` | right arrow |
+    | `ArrowDown` | down arrow |
+    | `ArrowUp` | up arrow |
+  </Accordion>
+</AccordionGroup>
+
+## Default-Disabled Keys
+
+These keys exist in `keycodes.js` but are disabled when the server starts. They must be explicitly enabled by an admin before players can press or reserve them.
+
+<AccordionGroup>
+  <Accordion title="Modifier and system keys">
+    | Key name in keycodes.js | Human name |
+    |---|---|
+    | `Shift` | shift |
+    | `CapsLock` | caps lock |
+    | `Backspace` | delete |
+    | `Tab` | tab |
+    | `Meta` | command |
+    | `Alt` | option |
+    | `Control` | control |
+    | `Escape` | esc |
+  </Accordion>
+  <Accordion title="Function keys (F1–F20)">
+    `F1` `F2` `F3` `F4` `F5` `F6` `F7` `F8` `F9` `F10` `F11` `F12`
+
+    The following function keys exist in `keycodes.js` but are not present on standard keyboard layouts:
+
+    `F13` `F14` `F15` `F16` `F17` `F18` `F19` `F20`
+  </Accordion>
+</AccordionGroup>
+
+<Warning>
+  Modifier and function keys are disabled by default because they can trigger system-level shortcuts on the host Mac — for example, `Command`+`Q` would quit the active application, and `Escape` might dismiss the game's pause menu unexpectedly. Only enable these keys if you are confident they will not interfere with the host's session.
+</Warning>
+
+## Enabling and Disabling Keys
+
+Keys can be toggled at any time without restarting the server, either through the admin page or the console.
+
+<Tabs>
+  <Tab title="Admin page">
+    1. Open the admin page on any device connected to the same network as the host.
+    2. Find the **Key** action in the controls section.
+    3. Select **enable** or **disable** from the action dropdown.
+    4. Enter the exact key name (e.g. `Shift`, `F1`, `ArrowLeft`) or type `all` to affect every key at once.
+    5. Click **Run**.
+  </Tab>
+  <Tab title="Console">
+    Use the `key` command directly in the terminal running CollaboKeys:
+
+    ```text
+    key enable Shift
+    key disable Escape
+    key enable all
+    key disable all
+    key enable F1
+    ```
+
+    Key names are **case-sensitive** and must match the key names defined in `keycodes.js` exactly — for example `a`, `Enter`, `ArrowLeft`, `Shift`, `F1`, `Meta`.
+  </Tab>
+</Tabs>
+
+<Info>
+  Disabling a key that is currently reserved by a player does not revoke their reservation — it only prevents anyone from pressing it going forward. Use `key revoke <keyname>` to remove an existing reservation before or after disabling.
+</Info>
+
+## Viewing the Keycode Table
+
+You can inspect the full list of keys along with their current enabled status and reservation state at any time.
+
+- **Browser:** Visit `/keycodes` on the server — for example `http://192.168.1.10:3000/keycodes` — to see a plain-text table of every key, whether it is enabled, and which player (if any) has it reserved.
+- **Admin page:** Click the **List Keycodes** button to be redirected to `/keycodes`.
+- **Console:** Run the `keycodes` command to print the same table directly in the terminal.
+
+The table is generated live from the in-memory state of `keycodes.js`, so it always reflects the current situation — including any enable/disable changes or key revocations made since the server started.

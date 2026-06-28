@@ -1,47 +1,76 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Get Started with CollaboKeys in 5 Minutes"
+sidebarTitle: "Quickstart"
+description: "Run your first CollaboKeys session: start the host app, share your link, connect players from a browser, and play your first collaborative game."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
-
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+This guide walks through a complete CollaboKeys session from scratch — from launching the app on the host machine to players pressing keys together in a real game. By the end you will have a working multiplayer keyboard session running on your local network.
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+  <Step title="Start CollaboKeys">
+    Launch **CollaboKeys** from your Applications folder, or if you built from source, run:
 
-    ```bash
-    npm install your-package
+    ```shell
+    npm start
     ```
+
+    The Electron app opens and displays a brief splash screen while the server initialises. Once ready, the app navigates to the admin dashboard at:
+
+    ```
+    http://localhost:<port>/admin
+    ```
+
+    The server tries the following ports in order and uses the first one that is available: **3000, 8080, 8000, 5000, 2000, 4000, 6000, 7000, 9000**. If all of those are occupied it falls back to a random port assigned by the operating system.
   </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
 
-    ```bash
-    your-cli init
+  <Step title="Find your server URL">
+    In the admin dashboard, locate the **Controls** section and click the **Show Link** button. This runs the `uri` command internally and displays your machine's local IP address together with the active port — for example:
+
     ```
+    http://192.168.1.10:3000
+    ```
+
+    This is the address players will open in their browsers. Copy it or keep the admin page visible so you can share it in the next step.
   </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
 
-    ```bash
-    your-cli start
-    ```
+  <Step title="Share the link with players">
+    Send the URL you found in the previous step to everyone who wants to play. Any method works — a chat message, AirDrop, a shared note, or even reading it out loud. Players must be on the **same local network** as the host; the link will not be reachable from a different network.
+
+    Players open the URL in any modern browser. No installation or account is required on their end.
+  </Step>
+
+  <Step title="Players enter a username">
+    When a player opens the URL they see the CollaboKeys player page. They type a username and click **Continue**.
+
+    Usernames must be **3–20 characters** long and contain only alphanumeric characters (`a–z`, `A–Z`, `0–9`). The server enforces this and will display an error if the name is too short, too long, or contains invalid characters.
+  </Step>
+
+  <Step title="Open your game">
+    On the **host machine**, open the keyboard-controlled game or app you want to play. Because CollaboKeys injects keypresses into whichever application is currently in focus, make sure the game window is active and in the foreground before players start pressing keys.
+
+    Any keyboard-driven game works as long as it does not require mouse input alongside keyboard input.
+  </Step>
+
+  <Step title="Start playing">
+    Players can now press keys in their browser. Here is what happens under the hood:
+
+    - The browser captures `keydown` and `keyup` events and sends them to the CollaboKeys server over a Socket.IO connection.
+    - The **first time** a player presses any key that has not yet been claimed, that key is automatically **reserved** for them. No other player can press that key afterwards.
+    - The server passes each valid keypress to the compiled C helper, which uses CoreGraphics to emulate the keypress on the host machine in real time.
+    - Each player can see all of their reserved keys displayed in the **Keys** panel on the right side of their player page.
+
+    Players who want to release their keys and start fresh can simply refresh the browser page — this disconnects them and frees all of their reserved keys.
   </Step>
 </Steps>
 
 <Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
-
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
+  **Looking for a good first game to try?** [2048](https://2048-online.io) is a perfect fit. It uses only the four arrow keys, so with four players each person owns exactly one direction. Success requires real coordination — and disagreements about the best move make it genuinely fun. Players can even choose *not* to communicate for an extra layer of challenge.
 </Tip>
+
+## What happens next
+
+Once your first session is running, explore the rest of the CollaboKeys documentation to go deeper:
+
+- [**Gameplay**](/gameplay) — detailed explanation of how key reservation works, what happens when keys run out, and how to refresh or revoke keys mid-session.
+- [**Admin page**](/admin-page) — full reference for every control available in the admin dashboard, including player management, the waiting room, live logs, and the command input box.
+- [**Configuration**](/configuration) — tune server behaviour through `src/config.json`: set an admin password, adjust port preferences, limit how many keys each player can reserve, configure the waiting room, and more.

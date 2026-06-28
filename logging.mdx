@@ -1,0 +1,117 @@
+---
+title: "CollaboKeys Logging System"
+sidebarTitle: "Logging"
+description: "CollaboKeys logs errors, warnings, and player actions using Winston. Learn about log files, log levels, the admin page log panel, and the /logs HTTP endpoint."
+---
+
+CollaboKeys uses [Winston](https://github.com/winstonjs/winston) for structured logging. All significant server events — player connections, name changes, keypresses, emulation errors — are captured and written to log files on disk. At the same time, log entries are streamed in real time to every authenticated admin page session over Socket.IO, so you can monitor activity without opening a terminal.
+
+## Log Files
+
+Logs are written to the `logs/` directory inside the project folder. When running the packaged Electron app, the `logs/` folder is placed in the macOS user data directory instead of the project root.
+
+Three log files are created by default, controlled by the `logs.logFileTypes` array in `src/config.json`:
+
+<CardGroup cols={3}>
+  <Card title="error.log" icon="circle-xmark">
+    Contains **error** level entries only. These represent major failures — for example, a keyboard emulation error caused by a missing accessibility permission.
+  </Card>
+  <Card title="warn.log" icon="triangle-exclamation">
+    Contains **warn** level entries only. These represent minor issues that don't stop the server — for example, a warning that CollaboKeys is running on an unsupported operating system.
+  </Card>
+  <Card title="combined.log" icon="list">
+    Contains **error**, **warn**, and **info** level entries together. Info entries include all player activity: keypresses, connections, name changes, and admin authentications.
+  </Card>
+</CardGroup>
+
+**`deleteAtStart`** — By default this is `false`, so log files accumulate across server restarts. Set it to `true` in `src/config.json` to clear the entire `logs/` folder each time the server starts.
+
+```json src/config.json
+{
+  "logs": {
+    "logPage": {
+      "enabled": true
+    },
+    "logFileTypes": ["combined", "error", "warn"],
+    "deleteAtStart": false
+  }
+}
+```
+
+## Log Levels
+
+Winston uses a numeric priority system. CollaboKeys emits log entries at four levels, listed from highest to lowest severity:
+
+| Level | Priority | Used for |
+|-------|----------|----------|
+| `error` | 0 | Major failures (e.g. emulation error, server crash) |
+| `warn` | 1 | Minor issues (e.g. unsupported OS, configuration problem) |
+| `info` | 2 | Normal player activity (keypresses, connections, name changes) |
+| `http` | 3 | Socket.IO connect and disconnect events |
+
+The `combined.log` file captures `error`, `warn`, and `info`. The `error.log` and `warn.log` files each capture only their respective level. The `http` level is captured in `combined.log` because Winston's file transport for `combined` uses no level filter (it logs everything at or above the logger's base level).
+
+## Admin Page Logs Panel
+
+The admin page streams log entries in real time so you can monitor the session without keeping a terminal window open.
+
+<Steps>
+  <Step title="Connect and authenticate">
+    Open the admin page at `http://<host-ip>:<port>/admin` and authenticate. The Logs panel appears at the bottom of the page once authenticated.
+  </Step>
+  <Step title="Watch live entries">
+    As events occur on the server — players joining, keys being pressed, errors being raised — new entries are prepended to the Logs panel automatically. No refresh is needed.
+  </Step>
+  <Step title="Read the colour coding">
+    Log entries are styled based on their level:
+
+    - **Red / bold** — `error` entries (`ERROR: <message>`) and `warn` entries (`WARNING: <message>`)
+    - **Normal with bold level prefix** — `info` and `http` entries
+  </Step>
+  <Step title="Clear the panel">
+    Click the **clear logs** button in the Controls section to empty the Logs panel in your browser. This does not delete or modify any log files on disk.
+  </Step>
+</Steps>
+
+<Note>
+  The admin page transport captures log entries at the `http` level and above — meaning all four levels (`error`, `warn`, `info`, `http`) are streamed to the admin page. Only authenticated admins (those who have joined the `admin` Socket.IO room) receive these events.
+</Note>
+
+## Log HTTP Pages
+
+CollaboKeys serves log file content over HTTP so you can read logs in any browser without accessing the host filesystem directly. This feature requires `logs.logPage.enabled` to be `true` in `src/config.json` (the default).
+
+| URL | Content |
+|-----|---------|
+| `/logs` | `combined.log` — errors, warnings, and info |
+| `/logs/error` | `error.log` — error level only |
+| `/logs/warn` | `warn.log` — warning level only |
+| `/logs/<name>` | Any log file matching `<name>.log` in the logs folder |
+
+Log content is served as formatted plain text. Each JSON log entry is parsed and rendered as `LEVEL: message`, with multi-line messages indented to align under the level prefix. If the log file is empty, the page shows `Logs empty`. If no matching file exists, the server returns `404 Log file not found`.
+
+**Example URLs:**
+
+```
+http://192.168.1.10:3000/logs
+http://192.168.1.10:3000/logs/error
+http://192.168.1.10:3000/logs/warn
+```
+
+You can also reach these pages through the admin dashboard — click the **show** button next to the logs dropdown (select the log type first), and the page opens in a new browser tab.
+
+## Disabling Log Pages
+
+If you do not want log content to be accessible over HTTP, set `logs.logPage.enabled` to `false` in `src/config.json`:
+
+```json src/config.json
+{
+  "logs": {
+    "logPage": {
+      "enabled": false
+    }
+  }
+}
+```
+
+When disabled, any request to `/logs` or `/logs/<name>` returns `404 Log page is disabled`. Log files on disk are unaffected — they continue to be written normally.

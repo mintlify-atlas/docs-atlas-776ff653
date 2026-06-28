@@ -1,0 +1,61 @@
+---
+title: "CollaboKeys: Shared Keyboard Gaming Over Local Network"
+sidebarTitle: "Introduction"
+description: "CollaboKeys is a macOS app that lets multiple players share a keyboard in real time. Learn what makes it unique and what you need to get started."
+---
+
+CollaboKeys is a macOS Electron app that lets a group of people collaboratively share a single keyboard to play any game — together, in real time, over a local network. The host runs the desktop app on their Mac, shares a URL, and players join instantly from any browser without installing anything. Every keypress a player sends is emulated on the host machine as if they were sitting right at the keyboard. CollaboKeys was built for a hackathon centred on the theme *Connection*, where it placed **2nd out of 14 teams**. It was made by [@tinkerer9](https://github.com/tinkerer9), [@LethalShadowFlame](https://github.com/LethalShadowFlame), and [@chickenlloyd](https://github.com/chickenlloyd).
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Play any keyboard game" icon="gamepad">
+    Any game that uses only keyboard input is fair game — platformers, puzzle games, racing games, party games, and more.
+  </Card>
+  <Card title="Browser-based players" icon="globe">
+    Players join from any modern browser on the local network. No app download, no plugin, no setup required on the player side.
+  </Card>
+  <Card title="No accounts needed" icon="user-slash">
+    Players pick a username and start playing immediately. There is no registration, no login, and no third-party service involved.
+  </Card>
+  <Card title="Real-time input" icon="bolt">
+    Keypresses travel over Socket.IO and are emulated on the host machine with near-zero latency using a compiled C helper backed by CoreGraphics.
+  </Card>
+  <Card title="Open source" icon="code">
+    CollaboKeys is licensed under the GNU GPL v3. All source code is available on [GitHub](https://github.com/tinkerer9/CollaboKeys).
+  </Card>
+  <Card title="Admin controls" icon="shield-halved">
+    A built-in admin dashboard lets the host manage players, toggle key emulation, run server commands, and monitor live logs from any browser.
+  </Card>
+</CardGroup>
+
+## How it works
+
+CollaboKeys splits into two distinct roles: the **host** and the **players**.
+
+The **host** runs the CollaboKeys Electron app on a Mac. When the app launches, it starts an Express/Socket.IO server and opens the admin dashboard at `http://localhost:<port>/admin`. The host then shares their local network URL with everyone else.
+
+**Players** open that URL in any modern browser. The player page is a lightweight web client that listens for keyboard events and forwards `keydown` and `keyup` events to the server over a persistent Socket.IO connection. The server receives each event, validates it, and passes the key to a small compiled C binary (`src/emulate/helper`) that uses the macOS **CoreGraphics** framework to inject a real keypress into whatever application is currently in focus on the host machine — exactly as though the host had pressed the key themselves.
+
+The architecture means players never need to install anything, and the host never exposes remote-desktop access. Only keyboard events for keys that players have been assigned are forwarded, keeping the surface area small and predictable.
+
+## What makes CollaboKeys unique
+
+Unlike screen-sharing or remote-desktop tools where one person drives at a time, CollaboKeys distributes ownership of the keyboard itself. Keys are claimed on a **first-come, first-served** basis: the first time a player presses any unclaimed key, that key is permanently reserved for them. After that, only they can press it — no other player's keydown for that key will be emulated on the host.
+
+This creates genuinely **chaotic cooperative gameplay**. To beat a game, players must coordinate in real time using only the subset of keys each of them happens to own. Nobody can take over for someone else, and nobody can accidentally (or intentionally) press a key they don't own. Every player is responsible for their slice of the keyboard, making even simple games feel surprisingly social.
+
+## Requirements
+
+| Role | Requirement |
+|------|-------------|
+| Host | macOS (required — key emulation uses CoreGraphics) |
+| Host (build from source) | Node.js installed |
+| Players | Any modern browser (Chrome, Firefox, Safari, Edge) |
+| Network | All participants on the same local network (LAN) |
+
+Playing across different networks or over the internet is not supported. All devices — host and players — must be reachable on the same LAN.
+
+<Note>
+  Ready to install? Head to the [Installation](/installation) guide to download the DMG or build from source in under two minutes.
+</Note>

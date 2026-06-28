@@ -1,0 +1,76 @@
+{
+  "projectType": "saas",
+  "projectName": "CollaboKeys",
+  "projectDescription": "An Electron-based macOS app that lets multiple players collaboratively share a keyboard to play any game together in real time over a local network.",
+  "theme": "palm",
+  "primaryColor": "#6366F1",
+  "lightColor": "#818CF8",
+  "darkColor": "#4338CA",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Guide",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Playing",
+            "pages": [
+              "gameplay",
+              "supported-games",
+              "supported-keys"
+            ]
+          },
+          {
+            "group": "Administration",
+            "pages": [
+              "admin-page",
+              "console-commands",
+              "logging",
+              "security"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration",
+              "building"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Real-time keyboard sharing via Socket.IO over local network",
+    "First-come, first-served key reservation — each player owns a unique subset of keys",
+    "macOS keyboard emulation via a compiled C helper using the CoreGraphics API",
+    "Browser-based player client — no install needed for players",
+    "Admin page with GUI controls accessible from any device on the network",
+    "Console CLI with commands for managing players, keys, emulation, and waiting room",
+    "Configurable waiting room, keypress rate limiting, and player name validation",
+    "Winston-based logging with error/warn/combined log files and live /logs HTTP pages",
+    "Electron app with splash screen, display-sleep prevention, and Accessibility permission handling"
+  ],
+  "publicApiSurface": [
+    "Socket.IO event: keydown (player → server)",
+    "Socket.IO event: keyup (player → server)",
+    "Socket.IO event: setName (player → server)",
+    "Socket.IO event: keyReserved (server → player)",
+    "Socket.IO event: nameset (server → player)",
+    "Socket.IO /admin namespace with authenticate and command events",
+    "HTTP route: / (player UI)",
+    "HTTP route: /admin (admin UI)",
+    "HTTP route: /keycodes (plain-text keycodes table)",
+    "HTTP route: /logs, /logs/error, /logs/warn (log pages)",
+    "Console commands: stop, enable, disable, press, uri, list, key, waitingroom, keycodes, logs",
+    "src/config.json configuration options",
+    "npm start / npm test / npm run build"
+  ]
+}
