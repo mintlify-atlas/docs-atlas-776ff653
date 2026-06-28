@@ -1,7 +1,7 @@
 ---
-title: "Supported Keys in CollaboKeys"
+title: "Supported Keys: What CollaboKeys Can Emulate on macOS"
 sidebarTitle: "Supported Keys"
-description: "Full list of every key CollaboKeys can emulate on macOS. Includes default-enabled keys, default-disabled keys, and how to enable or disable any key at runtime."
+description: "Full list of every key CollaboKeys can emulate on macOS, including default-enabled keys, default-disabled keys, and how to toggle them at runtime."
 ---
 
 CollaboKeys uses macOS CoreGraphics key codes to emulate keypresses on the host machine. Only keys that appear in `src/keycodes.js` can be sent — any key outside this list is rejected immediately with an "is not supported" message. Each entry in that file maps a key name to its CoreGraphics key code, a human-readable label, an enabled/disabled flag, and the ID of the player currently holding a reservation on it (or `null` if unclaimed).
@@ -15,7 +15,7 @@ These keys are active from the moment the server starts. Players can press and r
     `a` `b` `c` `d` `e` `f` `g` `h` `i` `j` `k` `l` `m` `n` `o` `p` `q` `r` `s` `t` `u` `v` `w` `x` `y` `z`
 
     <Note>
-      Uppercase letters (`A`–`Z`) and shifted symbols (`!`, `@`, `#`, `$`, `%`, `^`, `&`, `*`, `(`, `)`, `_`, `+`, `{`, `}`, `|`, `:`, `"`, `~`, `<`, `>`, `?`) are produced by combining the base letter or symbol key with the Shift modifier. They are not independent keys in `keycodes.js` and cannot be reserved separately. To use shifted characters, the `Shift` key must be enabled by an admin.
+      Uppercase letters (`A`–`Z`) and shifted symbols (`!`, `@`, `#`, `$`, `%`, `^`, `&`, `*`, `(`, `)`, `_`, `+`, `{`, `}`, `|`, `:`, `"`, `~`, `<`, `>`, `?`) are not independent keys in `keycodes.js`. The client-side alias table in `alias.js` automatically maps them back to their base keys before the event is sent to the server — for example, `A` → `a`, `!` → `1`, `@` → `2`. This means pressing Shift+1 in the browser behaves identically to pressing `1`: the server receives `1` and the `Shift` key does not need to be enabled. These aliases cannot be reserved separately from their base keys.
     </Note>
   </Accordion>
   <Accordion title="Numbers">

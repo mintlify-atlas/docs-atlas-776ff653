@@ -1,7 +1,7 @@
 ---
-title: "Build and Package CollaboKeys from Source"
+title: "Build, Run, and Package CollaboKeys for macOS from Source"
 sidebarTitle: "Building"
-description: "Compile the keyboard helper, run the Electron app in dev mode, and package a distributable macOS app with electron-builder."
+description: "Compile the C keyboard helper, run CollaboKeys in Electron or headless mode, and package a distributable macOS .app and .dmg with electron-builder."
 ---
 
 CollaboKeys can be run directly from source for development or packaged into a distributable macOS `.app` bundle and `.dmg` installer using electron-builder. Both paths require compiling a small C helper that performs the low-level keyboard emulation through the macOS ApplicationServices framework.
@@ -71,16 +71,18 @@ Before building, make sure the following are available on your system:
 CollaboKeys supports three modes depending on your goal:
 
 ```bash
-npm start        # Electron app mode — full desktop app with splash screen and admin dashboard
-npm test         # Headless server mode — Node.js only, no Electron window
-npm run build    # Package as distributable — compiles helper then builds .app and .dmg into dist/
+npm start          # Electron app mode — full desktop app with splash screen and admin dashboard
+npm test           # Headless server mode — Node.js only, no Electron window
+npm run build      # Package as distributable — compiles helper then builds .app and .dmg into dist/
+npm run release    # Package and publish — compiles helper then builds and uploads to GitHub Releases
 ```
 
 | Command | Entry point | Use case |
 |---|---|---|
 | `npm start` | `electron .` → `src/main.js` | Local development or hosting a session with the full desktop UI |
 | `npm test` | `node src/server.js` | Headless testing or running on a machine without a display |
-| `npm run build` | `npm run compile && electron-builder` | Producing a signed-free distributable for others to download |
+| `npm run build` | `npm run compile && electron-builder` | Producing a distributable for others to download |
+| `npm run release` | `npm run compile && electron-builder --publish always` | Building and publishing the app directly to GitHub Releases |
 
 <Note>
   `npm test` runs the server via Node.js directly, bypassing Electron entirely. The `app.*` settings in `src/config.json` (splash screen time, display sleep prevention, DevTools) are ignored in this mode.
@@ -138,7 +140,6 @@ Before opening a pull request, discuss the change you want to make via a [GitHub
 - **Remove build artifacts** — delete the `dist/` folder before committing; generated binaries and installers should not be checked into source control
 - **Update the README** — document any interface changes, including new configuration options, new CLI commands, new exposed ports, or changed file locations
 - **Increment the version** — bump the `version` field in `package.json` following [semver](https://semver.org) to reflect the scope of changes in the pull request
-- **Discuss first** — open a GitHub Issue before starting significant work to avoid duplicated effort or misaligned direction
 
 <Tip>
   See [CONTRIBUTING.md](https://github.com/tinkerer9/CollaboKeys/blob/main/CONTRIBUTING.md) on GitHub for the full contribution guide, including the code of conduct and the complete pull request process.

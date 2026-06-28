@@ -1,7 +1,7 @@
 ---
-title: "Security Considerations for CollaboKeys"
+title: "CollaboKeys Security: Risks, Protections, and Emergency Stop"
 sidebarTitle: "Security"
-description: "CollaboKeys grants network players limited keyboard control over the host machine. Understand the risks, how to protect your session, and how to stop it in an emergency."
+description: "CollaboKeys gives LAN players limited keyboard control over your Mac. Understand the risks, built-in protections, and how to stop the app in an emergency."
 ---
 
 CollaboKeys is designed for trusted local networks — it grants players on the same LAN the ability to emulate keypresses on the host machine. While each player is limited to only their own assigned keys, this is still meaningful access to the host's keyboard. This section covers the protections that are in place, what players are and are not permitted to do, and how to respond quickly if something goes wrong.
@@ -45,7 +45,7 @@ The admin page is the most powerful interface in CollaboKeys. Anyone who can acc
     Anyone who knows the password and can reach the server on the network will be able to authenticate and run admin commands. Choose a password that others on the network cannot easily guess.
   </Tab>
   <Tab title="autoAuthHost">
-    When `autoAuthHost` is `true` (the default), connections from `127.0.0.1` or `::1` — the host machine's own browser — are automatically authenticated without a password. This is safe: only someone physically at the host computer can connect from localhost.
+    When `autoAuthHost` is `true` (the default), connections from `127.0.0.1`, `::1`, or `::ffff:127.0.0.1` — the host machine's own browser — are automatically authenticated without a password. This is safe: only someone physically at the host computer can connect from localhost.
 
     ```json src/config.json
     {
@@ -83,7 +83,7 @@ The admin page provides real-time visibility into everything happening in a sess
 - **Logs panel** — Every `error`, `warn`, `info`, and `http` level event is streamed live to the admin page. Player connections, name changes, keypresses, and emulation errors all appear here in real time. See the [Logging](/logging) page for details.
 - **`list` command** — Use `list all` (or `ls all`) at any time to see every connected player, their IP address, and the keys they have reserved. Use `list active` to focus on players who are actively in the session, or `list wr` to check the waiting room.
 
-The host should always keep an eye on which players are connected and what keys they hold, especially when running a session with people they do not know personally.
+The host should always monitor what players are typing and what is happening on their computer — especially when running a session with people they do not know personally. Keep an eye on which players are connected, what keys they hold, and what input is being sent to the active game.
 
 ## Emergency Stop Procedures
 

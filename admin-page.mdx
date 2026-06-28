@@ -1,5 +1,5 @@
 ---
-title: "Using the CollaboKeys Admin Dashboard"
+title: "Using the CollaboKeys Admin Dashboard to Manage Sessions"
 sidebarTitle: "Admin Page"
 description: "Control your CollaboKeys session from any browser using the admin dashboard. Manage players, keys, emulation, waiting room, and view live logs."
 ---
@@ -10,13 +10,13 @@ The admin dashboard is a browser-based GUI that exposes the full set of CollaboK
 
 The admin page is served at the `/admin` path on the CollaboKeys server:
 
-```
+```text
 http://<host-ip>:<port>/admin
 ```
 
 For example, if the host machine's IP is `192.168.1.10` and the server is running on port `3000`, the full URL is:
 
-```
+```text
 http://192.168.1.10:3000/admin
 ```
 
@@ -62,7 +62,7 @@ By default, no admin password is set and the admin page is open to anyone on the
   </Tab>
 </Tabs>
 
-**`autoAuthHost`** — When set to `true` (the default), connections originating from `127.0.0.1` or `::1` (the host machine's own browser) are automatically authenticated without needing to enter a password. This is safe because only someone already at the host machine could connect from localhost.
+**`autoAuthHost`** — When set to `true` (the default), connections originating from `127.0.0.1`, `::1`, or `::ffff:127.0.0.1` (the host machine's own browser) are automatically authenticated without needing to enter a password. This is safe because only someone already at the host machine could connect from localhost.
 
 **`adminPage.enabled`** — When set to `false`, all admin Socket.IO connections are immediately rejected with a `noAdmin` event and disconnected. The controls panel is dimmed and non-interactive.
 
@@ -78,7 +78,7 @@ Once authenticated, the **Controls** panel exposes every server action through a
   <Accordion title="Custom command box">
     A free-form text input that accepts any valid console command string. Type the command and press **Enter** or click **enter** to send it. The output appears in the Responses panel. This is equivalent to typing the command directly into the host terminal.
 
-    ```
+    ```bash
     list active
     key revoke ArrowLeft
     waitingroom admit 3

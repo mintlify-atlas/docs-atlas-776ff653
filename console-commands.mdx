@@ -1,5 +1,5 @@
 ---
-title: "CollaboKeys Console Command Reference"
+title: "CollaboKeys Console and Admin Page Command Reference"
 sidebarTitle: "Console Commands"
 description: "Full reference for every console command available in CollaboKeys. Includes aliases, argument syntax, and example usage for all host-side CLI controls."
 ---
@@ -23,7 +23,7 @@ CollaboKeys exposes a CLI console on the host's terminal so the server can be ma
     **Arguments:** None.
 
     **Example:**
-    ```
+    ```bash
     stop
     ```
   </Accordion>
@@ -39,7 +39,7 @@ CollaboKeys exposes a CLI console on the host's terminal so the server can be ma
     - `<text>` — Any text. Multiple words are joined with spaces.
 
     **Example:**
-    ```
+    ```bash
     echo hello world
     ```
     Output: `hello world`
@@ -57,7 +57,7 @@ CollaboKeys exposes a CLI console on the host's terminal so the server can be ma
     - `reservation` or `r` — Enable automatic key reservation.
 
     **Examples:**
-    ```
+    ```bash
     enable emulation
     enable reservation
     e e
@@ -77,7 +77,7 @@ CollaboKeys exposes a CLI console on the host's terminal so the server can be ma
     - `reservation` or `r` — Disable automatic key reservation.
 
     **Examples:**
-    ```
+    ```bash
     disable emulation
     disable reservation
     d e
@@ -97,7 +97,7 @@ CollaboKeys exposes a CLI console on the host's terminal so the server can be ma
     - `[press|down|up]` — Optional. The type of keypress event. Defaults to `press`.
 
     **Examples:**
-    ```
+    ```bash
     press a
     press Enter
     press ArrowLeft down
@@ -116,14 +116,14 @@ CollaboKeys exposes a CLI console on the host's terminal so the server can be ma
     **Arguments:** None.
 
     **Example:**
-    ```
+    ```bash
     uri
     ```
     Output: `http://192.168.1.10:3000`
   </Accordion>
 
   <Accordion title="list — List connected players">
-    **Syntax:** `list <all|active|wr|nameless>`
+    **Syntax:** `list <all|active|wr|waitingroom|nameless>`
 
     **Aliases:** `ls`
 
@@ -136,7 +136,7 @@ CollaboKeys exposes a CLI console on the host's terminal so the server can be ma
     - `nameless` — Players who have not yet set a username.
 
     **Examples:**
-    ```
+    ```bash
     list all
     list active
     list wr
@@ -160,7 +160,7 @@ CollaboKeys exposes a CLI console on the host's terminal so the server can be ma
     - `all` — Apply the action to every key.
 
     **Examples:**
-    ```
+    ```bash
     key revoke ArrowLeft
     key disable all
     key enable Enter
@@ -182,7 +182,7 @@ CollaboKeys exposes a CLI console on the host's terminal so the server can be ma
     - `all` — Apply the action to every player currently in the waiting room.
 
     **Examples:**
-    ```
+    ```bash
     waitingroom admit 3
     waitingroom dismiss all
     wr admit 7
@@ -200,7 +200,7 @@ CollaboKeys exposes a CLI console on the host's terminal so the server can be ma
     **Arguments:** None.
 
     **Example:**
-    ```
+    ```bash
     keycodes
     ```
   </Accordion>
@@ -218,7 +218,7 @@ CollaboKeys exposes a CLI console on the host's terminal so the server can be ma
     - `warn` — The warning-only log.
 
     **Examples:**
-    ```
+    ```bash
     logs
     logs error
     logs warn

@@ -9,22 +9,22 @@ CollaboKeys is a macOS Electron app that lets a group of people collaboratively 
 ## Key features
 
 <CardGroup cols={2}>
-  <Card title="Play any keyboard game" icon="gamepad">
+  <Card title="Play any keyboard game" icon="gamepad" href="/supported-games">
     Any game that uses only keyboard input is fair game — platformers, puzzle games, racing games, party games, and more.
   </Card>
-  <Card title="Browser-based players" icon="globe">
+  <Card title="Browser-based players" icon="globe" href="/quickstart">
     Players join from any modern browser on the local network. No app download, no plugin, no setup required on the player side.
   </Card>
-  <Card title="No accounts needed" icon="user-slash">
+  <Card title="No accounts needed" icon="user-slash" href="/quickstart">
     Players pick a username and start playing immediately. There is no registration, no login, and no third-party service involved.
   </Card>
-  <Card title="Real-time input" icon="bolt">
+  <Card title="Real-time input" icon="bolt" href="/gameplay">
     Keypresses travel over Socket.IO and are emulated on the host machine with near-zero latency using a compiled C helper backed by CoreGraphics.
   </Card>
-  <Card title="Open source" icon="code">
+  <Card title="Open source" icon="code" href="/building">
     CollaboKeys is licensed under the GNU GPL v3. All source code is available on [GitHub](https://github.com/tinkerer9/CollaboKeys).
   </Card>
-  <Card title="Admin controls" icon="shield-halved">
+  <Card title="Admin controls" icon="shield-halved" href="/admin-page">
     A built-in admin dashboard lets the host manage players, toggle key emulation, run server commands, and monitor live logs from any browser.
   </Card>
 </CardGroup>
@@ -33,7 +33,7 @@ CollaboKeys is a macOS Electron app that lets a group of people collaboratively 
 
 CollaboKeys splits into two distinct roles: the **host** and the **players**.
 
-The **host** runs the CollaboKeys Electron app on a Mac. When the app launches, it starts an Express/Socket.IO server and opens the admin dashboard at `http://localhost:<port>/admin`. The host then shares their local network URL with everyone else.
+The **host** runs the CollaboKeys Electron app on a Mac. When the app launches, it starts an HTTP/Socket.IO server and opens the admin dashboard at `http://localhost:<port>/admin`. The host then shares their local network URL with everyone else.
 
 **Players** open that URL in any modern browser. The player page is a lightweight web client that listens for keyboard events and forwards `keydown` and `keyup` events to the server over a persistent Socket.IO connection. The server receives each event, validates it, and passes the key to a small compiled C binary (`src/emulate/helper`) that uses the macOS **CoreGraphics** framework to inject a real keypress into whatever application is currently in focus on the host machine — exactly as though the host had pressed the key themselves.
 

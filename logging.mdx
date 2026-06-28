@@ -1,7 +1,7 @@
 ---
-title: "CollaboKeys Logging System"
+title: "CollaboKeys Logging: Files, Levels, and Live Admin Logs"
 sidebarTitle: "Logging"
-description: "CollaboKeys logs errors, warnings, and player actions using Winston. Learn about log files, log levels, the admin page log panel, and the /logs HTTP endpoint."
+description: "CollaboKeys logs errors, warnings, and player actions via Winston. Learn about log files, log levels, the admin log panel, and the /logs HTTP endpoint."
 ---
 
 CollaboKeys uses [Winston](https://github.com/winstonjs/winston) for structured logging. All significant server events — player connections, name changes, keypresses, emulation errors — are captured and written to log files on disk. At the same time, log entries are streamed in real time to every authenticated admin page session over Socket.IO, so you can monitor activity without opening a terminal.
@@ -17,7 +17,7 @@ Three log files are created by default, controlled by the `logs.logFileTypes` ar
     Contains **error** level entries only. These represent major failures — for example, a keyboard emulation error caused by a missing accessibility permission.
   </Card>
   <Card title="warn.log" icon="triangle-exclamation">
-    Contains **warn** level entries only. These represent minor issues that don't stop the server — for example, a warning that CollaboKeys is running on an unsupported operating system.
+    Contains **warn** and **error** level entries. Because Winston transports capture the configured level and everything more severe, setting this transport to `warn` also includes `error` entries alongside minor issues like unsupported OS warnings.
   </Card>
   <Card title="combined.log" icon="list">
     Contains **error**, **warn**, and **info** level entries together. Info entries include all player activity: keypresses, connections, name changes, and admin authentications.
@@ -49,7 +49,7 @@ Winston uses a numeric priority system. CollaboKeys emits log entries at four le
 | `info` | 2 | Normal player activity (keypresses, connections, name changes) |
 | `http` | 3 | Socket.IO connect and disconnect events |
 
-The `combined.log` file captures `error`, `warn`, and `info`. The `error.log` and `warn.log` files each capture only their respective level. The `http` level is captured in `combined.log` because Winston's file transport for `combined` uses no level filter (it logs everything at or above the logger's base level).
+The `combined.log` file captures `error`, `warn`, and `info`. The `error.log` transport is set to `error` level so it captures only `error` entries. The `warn.log` transport is set to `warn` level, so it captures `warn` and `error` entries (Winston captures the configured level and everything more severe). The `http` level is **not** written to any log file by default — the logger's base level is `info` (priority 2), and since `http` has priority 3 (lower importance), it falls below the threshold. Http events are streamed to the admin page transport, which is configured at `http` level separately.
 
 ## Admin Page Logs Panel
 
@@ -85,14 +85,14 @@ CollaboKeys serves log file content over HTTP so you can read logs in any browse
 |-----|---------|
 | `/logs` | `combined.log` — errors, warnings, and info |
 | `/logs/error` | `error.log` — error level only |
-| `/logs/warn` | `warn.log` — warning level only |
+| `/logs/warn` | `warn.log` — warn and error levels |
 | `/logs/<name>` | Any log file matching `<name>.log` in the logs folder |
 
 Log content is served as formatted plain text. Each JSON log entry is parsed and rendered as `LEVEL: message`, with multi-line messages indented to align under the level prefix. If the log file is empty, the page shows `Logs empty`. If no matching file exists, the server returns `404 Log file not found`.
 
 **Example URLs:**
 
-```
+```text
 http://192.168.1.10:3000/logs
 http://192.168.1.10:3000/logs/error
 http://192.168.1.10:3000/logs/warn
